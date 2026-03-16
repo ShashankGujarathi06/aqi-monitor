@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AQI History</title>
+<meta name="description" content="View historical Air Quality Index data for monitored cities.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<nav class="navbar">
+<a href="index.html" style="text-decoration:none"><div class="logo">AQI Monitor</div></a>
+
+<ul class="nav-links">
+<li><a href="index.html">Home</a></li>
+<li><a href="dashboard.html">Dashboard</a></li>
+<li><a href="map.html">Map</a></li>
+<li><a href="history.html">History</a></li>
+</ul>
+
+<div class="profile-menu">
+<img src="https://cdn-icons-png.flaticon.com/512/9131/9131529.png"
+class="profile-icon" onclick="toggleMenu()">
+<div id="profileDropdown" class="dropdown">
+<div class="dropdown-header"><div class="dropdown-avatar">D</div><div class="dropdown-user-info"><div class="dropdown-user-name">Dongara Sai Dongar...</div><div class="dropdown-user-email">user@mlrit.ac.in</div></div></div>
+<div class="dropdown-menu">
+<a href="profile.html" class="dropdown-item"><span class="dropdown-item-icon">👤</span><span class="dropdown-item-text">Profile</span><span class="dropdown-item-arrow">›</span></a>
+<a href="account.html" class="dropdown-item"><span class="dropdown-item-icon">⚙️</span><span class="dropdown-item-text">My Account</span><span class="dropdown-item-arrow">›</span></a>
+<div class="dropdown-divider"></div>
+<a href="admins.html" class="dropdown-item"><span class="dropdown-item-icon">👥</span><span class="dropdown-item-text">Manage Admins</span><span class="dropdown-item-arrow">›</span></a>
+<a href="devices.html" class="dropdown-item"><span class="dropdown-item-icon">📱</span><div><div class="dropdown-item-text">Manage Devices</div><div class="dropdown-item-sub">Renew / Remove</div></div><span class="dropdown-item-arrow">›</span></a>
+<div class="dropdown-divider"></div>
+<a href="#" class="dropdown-item logout" onclick="logout()"><span class="dropdown-item-icon">🚪</span><span class="dropdown-item-text">Logout</span></a>
+</div>
+</div>
+</div>
+</nav>
+
+<section style="padding:40px;">
+
+<h1 style="font-size:22px;font-weight:700;">📊 AQI History</h1>
+<p style="color:var(--text-muted);font-size:14px;margin-top:4px;margin-bottom:20px;">Historical air quality records from your searches</p>
+
+<div class="result-box">
+<table>
+<thead>
+<tr>
+<th>City</th>
+<th>AQI</th>
+<th>Status</th>
+<th>Date</th>
+</tr>
+</thead>
+<tbody id="historyBody">
+<tr>
+<td colspan="4" style="text-align:center;color:var(--text-muted);padding:30px;">Loading history...</td>
+</tr>
+</tbody>
+</table>
+</div>
+
+</section>
+
+<script src="js/script.js"></script>
+<script>
+function getStatusStyle(status) {
+  const map = {
+    "Good": { bg: "rgba(34,197,94,0.15)", color: "#22c55e" },
+    "Moderate": { bg: "rgba(234,179,8,0.15)", color: "#eab308" },
+    "Poor": { bg: "rgba(249,115,22,0.15)", color: "#f97316" },
+    "Unhealthy": { bg: "rgba(239,68,68,0.15)", color: "#ef4444" },
+    "Severe": { bg: "rgba(168,85,247,0.15)", color: "#a855f7" },
+    "Hazardous": { bg: "rgba(127,29,29,0.25)", color: "#991b1b" }
+  };
+  return map[status] || { bg: "rgba(148,163,184,0.15)", color: "#94a3b8" };
+}
+
+async function loadHistory() {
+  const tbody = document.getElementById("historyBody");
+
+  try {
+    const res = await fetch("/api/history");
+    const data = await res.json();
+
+    if (data.records && data.records.length > 0) {
+      tbody.innerHTML = data.records.map(record => {
+        const s = getStatusStyle(record.status);
+        const date = new Date(record.date).toLocaleDateString("en-IN");
+        return `
+          <tr>
+            <td>${record.city}</td>
+            <td style="color:${s.color};font-weight:600;">${record.aqi}</td>
+            <td><span style="background:${s.bg};color:${s.color};padding:4px 12px;border-radius:20px;font-size:12px;font-weight:500;">${record.status}</span></td>
+            <td>${date}</td>
+          </tr>
+        `;
+      }).join("");
+    } else {
+      tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:30px;">No history records yet. Search a city on the dashboard to start tracking.</td></tr>`;
+    }
+  } catch (err) {
+    tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:30px;">Could not load history. Make sure the server is running.</td></tr>`;
+  }
+}
+
+document.addEventListener("DOMContentLoaded", loadHistory);
+</script>
+
+</body>
+</html>

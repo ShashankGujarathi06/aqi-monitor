@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Admins — AQI Monitor</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+<a href="index.html" style="text-decoration:none"><div class="logo">AQI Monitor</div></a>
+<ul class="nav-links">
+<li><a href="index.html">Home</a></li>
+<li><a href="dashboard.html">Dashboard</a></li>
+<li><a href="map.html">Map</a></li>
+<li><a href="history.html">History</a></li>
+</ul>
+<div class="profile-menu">
+<img src="https://cdn-icons-png.flaticon.com/512/9131/9131529.png" class="profile-icon" onclick="toggleMenu()">
+<div id="profileDropdown" class="dropdown">
+<div class="dropdown-header"><div class="dropdown-avatar">D</div><div class="dropdown-user-info"><div class="dropdown-user-name">Dongara Sai Dongar...</div><div class="dropdown-user-email">user@mlrit.ac.in</div></div></div>
+<div class="dropdown-menu">
+<a href="profile.html" class="dropdown-item"><span class="dropdown-item-icon">👤</span><span class="dropdown-item-text">Profile</span><span class="dropdown-item-arrow">›</span></a>
+<a href="account.html" class="dropdown-item"><span class="dropdown-item-icon">⚙️</span><span class="dropdown-item-text">My Account</span><span class="dropdown-item-arrow">›</span></a>
+<div class="dropdown-divider"></div>
+<a href="admins.html" class="dropdown-item"><span class="dropdown-item-icon">👥</span><span class="dropdown-item-text">Manage Admins</span><span class="dropdown-item-arrow">›</span></a>
+<a href="devices.html" class="dropdown-item"><span class="dropdown-item-icon">📱</span><div><div class="dropdown-item-text">Manage Devices</div><div class="dropdown-item-sub">Renew / Remove</div></div><span class="dropdown-item-arrow">›</span></a>
+<div class="dropdown-divider"></div>
+<a href="#" class="dropdown-item logout" onclick="logout()"><span class="dropdown-item-icon">🚪</span><span class="dropdown-item-text">Logout</span></a>
+</div>
+</div>
+</div>
+</nav>
+
+<div class="account-layout">
+<aside class="account-sidebar">
+<div class="account-sidebar-header"><a href="dashboard.html">←</a> My Account</div>
+<ul class="sidebar-nav">
+<li><a href="profile.html"><span class="nav-icon">👤</span> Profile <span class="nav-chevron">›</span></a></li>
+<li><a href="account.html"><span class="nav-icon">⚙️</span> My Account <span class="nav-chevron">›</span></a></li>
+<li><a href="admins.html" class="active"><span class="nav-icon">👥</span> Manage Admins <span class="nav-chevron">›</span></a></li>
+<li><a href="devices.html"><span class="nav-icon">📱</span> Manage Devices <span class="nav-chevron">›</span></a></li>
+</ul>
+</aside>
+
+<main class="account-content">
+<h1>Manage Admins</h1>
+
+<!-- Add Admin -->
+<div class="settings-card">
+<h3>Add New Admin</h3>
+<div class="form-grid">
+<div class="form-group"><label>Full Name</label><input type="text" placeholder="Enter full name"></div>
+<div class="form-group"><label>Email Address</label><input type="email" placeholder="admin@example.com"></div>
+<div class="form-group"><label>Role</label>
+<select>
+<option>Admin</option>
+<option>Super Admin</option>
+<option>Viewer</option>
+</select>
+</div>
+<div class="form-group"><label>Location</label><input type="text" placeholder="City, Country"></div>
+</div>
+<div class="form-actions"><button class="primary" style="margin:0;">+ Add Admin</button></div>
+</div>
+
+<!-- Admin List -->
+<div class="settings-card">
+<h3>Current Admins</h3>
+<div class="admin-list">
+
+<div class="admin-row">
+<div class="admin-avatar">D</div>
+<div class="admin-info">
+<div class="admin-name">Dongara Sai Dongar</div>
+<div class="admin-email">user@mlrit.ac.in</div>
+</div>
+<span class="role-badge role-super">Super Admin</span>
+<div class="admin-actions">
+<button class="btn-icon" title="Edit">✏️</button>
+</div>
+</div>
+
+<div class="admin-row">
+<div class="admin-avatar" style="background:linear-gradient(135deg,#3b82f6,#60a5fa);">R</div>
+<div class="admin-info">
+<div class="admin-name">Rahul Kumar</div>
+<div class="admin-email">rahul@mlrit.ac.in</div>
+</div>
+<span class="role-badge role-admin">Admin</span>
+<div class="admin-actions">
+<button class="btn-icon" title="Edit">✏️</button>
+<button class="btn-icon btn-icon-danger" title="Remove">🗑️</button>
+</div>
+</div>
+
+<div class="admin-row">
+<div class="admin-avatar" style="background:linear-gradient(135deg,#f97316,#fb923c);">P</div>
+<div class="admin-info">
+<div class="admin-name">Priya Sharma</div>
+<div class="admin-email">priya@mlrit.ac.in</div>
+</div>
+<span class="role-badge role-admin">Admin</span>
+<div class="admin-actions">
+<button class="btn-icon" title="Edit">✏️</button>
+<button class="btn-icon btn-icon-danger" title="Remove">🗑️</button>
+</div>
+</div>
+
+<div class="admin-row">
+<div class="admin-avatar" style="background:linear-gradient(135deg,#a855f7,#c084fc);">V</div>
+<div class="admin-info">
+<div class="admin-name">Vikas Reddy</div>
+<div class="admin-email">vikas@mlrit.ac.in</div>
+</div>
+<span class="role-badge role-viewer">Viewer</span>
+<div class="admin-actions">
+<button class="btn-icon" title="Edit">✏️</button>
+<button class="btn-icon btn-icon-danger" title="Remove">🗑️</button>
+</div>
+</div>
+
+</div>
+</div>
+
+</main>
+</div>
+
+<script src="js/script.js"></script>
+<script src="js/admins.js"></script>
+</body>
+</html>

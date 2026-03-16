@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Login — AQI Monitor</title>
+<meta name="description" content="Login to AQI Monitor to access personalized air quality data.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="auth-container">
+
+<div class="left">
+<div style="margin-bottom:24px;font-size:36px;">≋</div>
+<h1>Breathe Easy</h1>
+<p>Monitor air quality in real-time. Make informed decisions about your health and environment.</p>
+</div>
+
+<div class="right">
+<div class="card">
+
+<h2>Welcome Back</h2>
+<p style="color:var(--text-muted);margin-top:4px;">Enter your details to sign in</p>
+
+<div id="loginError" style="display:none;color:#ef4444;background:rgba(239,68,68,0.1);padding:10px 14px;border-radius:8px;font-size:13px;margin-top:16px;"></div>
+
+<label class="input-label">Email</label>
+<input id="loginEmail" type="email" placeholder="you@example.com">
+
+<label class="input-label">Password</label>
+<input id="loginPassword" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')handleLogin()">
+
+<button class="primary" onclick="handleLogin()">
+Sign In
+</button>
+
+<p>Don't have an account? <a href="signup.html">Sign Up</a></p>
+
+</div>
+</div>
+
+</div>
+
+<script>
+async function handleLogin() {
+  const email = document.getElementById("loginEmail").value.trim();
+  const password = document.getElementById("loginPassword").value;
+  const errorDiv = document.getElementById("loginError");
+
+  errorDiv.style.display = "none";
+
+  if (!email || !password) {
+    errorDiv.textContent = "Please enter email and password";
+    errorDiv.style.display = "block";
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/auth/login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      window.location.href = "dashboard.html";
+    } else {
+      errorDiv.textContent = data.error || "Login failed";
+      errorDiv.style.display = "block";
+    }
+  } catch (err) {
+    errorDiv.textContent = "Connection error. Is the server running?";
+    errorDiv.style.display = "block";
+  }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manage Devices — AQI Monitor</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<nav class="navbar">
+<a href="index.html" style="text-decoration:none"><div class="logo">AQI Monitor</div></a>
+<ul class="nav-links">
+<li><a href="index.html">Home</a></li>
+<li><a href="dashboard.html">Dashboard</a></li>
+<li><a href="map.html">Map</a></li>
+<li><a href="history.html">History</a></li>
+</ul>
+<div class="profile-menu">
+<img src="https://cdn-icons-png.flaticon.com/512/9131/9131529.png" class="profile-icon" onclick="toggleMenu()">
+<div id="profileDropdown" class="dropdown">
+<div class="dropdown-header"><div class="dropdown-avatar">D</div><div class="dropdown-user-info"><div class="dropdown-user-name">Dongara Sai Dongar...</div><div class="dropdown-user-email">user@mlrit.ac.in</div></div></div>
+<div class="dropdown-menu">
+<a href="profile.html" class="dropdown-item"><span class="dropdown-item-icon">👤</span><span class="dropdown-item-text">Profile</span><span class="dropdown-item-arrow">›</span></a>
+<a href="account.html" class="dropdown-item"><span class="dropdown-item-icon">⚙️</span><span class="dropdown-item-text">My Account</span><span class="dropdown-item-arrow">›</span></a>
+<div class="dropdown-divider"></div>
+<a href="admins.html" class="dropdown-item"><span class="dropdown-item-icon">👥</span><span class="dropdown-item-text">Manage Admins</span><span class="dropdown-item-arrow">›</span></a>
+<a href="devices.html" class="dropdown-item"><span class="dropdown-item-icon">📱</span><div><div class="dropdown-item-text">Manage Devices</div><div class="dropdown-item-sub">Renew / Remove</div></div><span class="dropdown-item-arrow">›</span></a>
+<div class="dropdown-divider"></div>
+<a href="#" class="dropdown-item logout" onclick="logout()"><span class="dropdown-item-icon">🚪</span><span class="dropdown-item-text">Logout</span></a>
+</div>
+</div>
+</div>
+</nav>
+
+<div class="account-layout">
+<aside class="account-sidebar">
+<div class="account-sidebar-header"><a href="dashboard.html">←</a> My Account</div>
+<ul class="sidebar-nav">
+<li><a href="profile.html"><span class="nav-icon">👤</span> Profile <span class="nav-chevron">›</span></a></li>
+<li><a href="account.html"><span class="nav-icon">⚙️</span> My Account <span class="nav-chevron">›</span></a></li>
+<li><a href="admins.html"><span class="nav-icon">👥</span> Manage Admins <span class="nav-chevron">›</span></a></li>
+<li><a href="devices.html" class="active"><span class="nav-icon">📱</span> Manage Devices <span class="nav-chevron">›</span></a></li>
+</ul>
+</aside>
+
+<main class="account-content">
+<h1>Manage Devices</h1>
+
+<!-- Add Device -->
+<div class="settings-card">
+<h3>Register New Device</h3>
+<div class="form-grid">
+<div class="form-group"><label>Device Name</label><input type="text" placeholder="e.g. Sensor Station #5"></div>
+<div class="form-group"><label>Device ID</label><input type="text" placeholder="e.g. AQI-HYD-005"></div>
+<div class="form-group"><label>Location</label><input type="text" placeholder="City, Area"></div>
+<div class="form-group"><label>Device Type</label>
+<select>
+<option>AQI Sensor</option>
+<option>PM2.5 Monitor</option>
+<option>Weather Station</option>
+<option>Multi-Pollutant</option>
+</select>
+</div>
+</div>
+<div class="form-actions"><button class="primary" style="margin:0;">+ Add Device</button></div>
+</div>
+
+<!-- Device List -->
+<div class="settings-card">
+<h3>Registered Devices</h3>
+<div class="device-list">
+
+<div class="device-row">
+<div class="device-icon-box">📡</div>
+<div class="device-info">
+<div class="device-name">Sensor Station #1</div>
+<div class="device-id">AQI-HYD-001</div>
+</div>
+<div class="device-meta">
+<div class="device-location">📍 Hyderabad, Kukatpally</div>
+<div class="device-type">Multi-Pollutant</div>
+</div>
+<span class="status-badge status-online">● Online</span>
+<div class="device-actions">
+<button class="btn-renew">Renew</button>
+<button class="btn-icon btn-icon-danger" title="Remove">🗑️</button>
+</div>
+</div>
+
+<div class="device-row">
+<div class="device-icon-box">📡</div>
+<div class="device-info">
+<div class="device-name">Sensor Station #2</div>
+<div class="device-id">AQI-HYD-002</div>
+</div>
+<div class="device-meta">
+<div class="device-location">📍 Hyderabad, Ameerpet</div>
+<div class="device-type">AQI Sensor</div>
+</div>
+<span class="status-badge status-online">● Online</span>
+<div class="device-actions">
+<button class="btn-renew">Renew</button>
+<button class="btn-icon btn-icon-danger" title="Remove">🗑️</button>
+</div>
+</div>
+
+<div class="device-row">
+<div class="device-icon-box" style="background:rgba(234,179,8,0.15);color:#eab308;">⚠️</div>
+<div class="device-info">
+<div class="device-name">Weather Station #3</div>
+<div class="device-id">AQI-DEL-003</div>
+</div>
+<div class="device-meta">
+<div class="device-location">📍 Delhi, Connaught Place</div>
+<div class="device-type">Weather Station</div>
+</div>
+<span class="status-badge status-warning">● Expiring</span>
+<div class="device-actions">
+<button class="btn-renew">Renew</button>
+<button class="btn-icon btn-icon-danger" title="Remove">🗑️</button>
+</div>
+</div>
+
+<div class="device-row">
+<div class="device-icon-box" style="background:rgba(239,68,68,0.15);color:#ef4444;">❌</div>
+<div class="device-info">
+<div class="device-name">PM2.5 Monitor #4</div>
+<div class="device-id">AQI-MUM-004</div>
+</div>
+<div class="device-meta">
+<div class="device-location">📍 Mumbai, Andheri</div>
+<div class="device-type">PM2.5 Monitor</div>
+</div>
+<span class="status-badge status-offline">● Offline</span>
+<div class="device-actions">
+<button class="btn-renew">Renew</button>
+<button class="btn-icon btn-icon-danger" title="Remove">🗑️</button>
+</div>
+</div>
+
+</div>
+</div>
+
+</main>
+</div>
+
+<script src="js/script.js"></script>
+<script src="js/devices.js"></script>
+</body>
+</html>

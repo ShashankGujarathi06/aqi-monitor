@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Air Quality in the World — AQI Monitor</title>
+<meta name="description" content="Interactive global AQI map with live city rankings, most polluted and cleanest cities worldwide.">
+<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css"/>
+<style>
+  .map-page{ padding:30px 40px; }
+  .map-page-header{ margin-bottom:20px; }
+  .map-page-header h1{ font-size:28px; font-weight:800; }
+  .map-page-header p{ color:var(--text-muted); font-size:14px; margin-top:4px; }
+  .map-page-header .map-meta{
+    display:flex; align-items:center; gap:16px; margin-top:12px;
+    font-size:12px; color:var(--text-muted);
+  }
+  .map-page-header .map-meta .stations{
+    display:flex; align-items:center; gap:6px;
+    background:var(--bg-card); padding:6px 14px;
+    border-radius:var(--radius-pill); border:1px solid var(--border-color);
+  }
+
+  #map{
+    height:500px;
+    margin:0;
+    border-radius:var(--radius-lg);
+    border:1px solid var(--border-color);
+  }
+
+  .map-content-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:24px;
+    margin-top:30px;
+  }
+
+  /* Ranking Table Card */
+  .ranking-card{
+    background:var(--bg-card);
+    border:1px solid var(--border-color);
+    border-radius:var(--radius-lg);
+    padding:24px;
+  }
+  .ranking-card h2{
+    font-size:16px; font-weight:700; margin-bottom:4px;
+  }
+  .ranking-card .ranking-sub{
+    font-size:12px; color:var(--text-muted); margin-bottom:16px;
+  }
+  .ranking-table{ width:100%; border-collapse:collapse; }
+  .ranking-table th{
+    text-align:left; font-size:11px; color:var(--text-muted);
+    text-transform:uppercase; letter-spacing:0.5px;
+    padding:8px 10px; border-bottom:1px solid var(--border-color);
+  }
+  .ranking-table td{
+    padding:10px; font-size:13px; border-bottom:1px solid var(--border-color);
+    color:var(--text-secondary);
+  }
+  .ranking-table tr:hover td{
+    background:var(--bg-card-hover);
+  }
+  .rank-num{
+    font-weight:700; color:var(--text-muted); width:30px;
+  }
+  .city-name{
+    display:flex; align-items:center; gap:8px; font-weight:500;
+    color:var(--text-primary);
+  }
+  .city-flag{ font-size:16px; }
+  .aqi-badge{
+    padding:4px 14px; border-radius:var(--radius-pill);
+    font-size:12px; font-weight:700; text-align:center; min-width:50px;
+    display:inline-block;
+  }
+
+  /* Highlight Cards */
+  .highlight-section{
+    display:flex; flex-direction:column; gap:20px;
+  }
+  .highlight-card{
+    background:var(--bg-card);
+    border:1px solid var(--border-color);
+    border-radius:var(--radius-lg);
+    padding:24px;
+  }
+  .highlight-card h2{
+    font-size:16px; font-weight:700; margin-bottom:16px;
+  }
+  .highlight-card h2 span{
+    font-size:12px; color:var(--text-muted); font-weight:400;
+  }
+  .highlight-row{
+    display:flex; align-items:center; justify-content:space-between;
+    padding:10px 14px; border-radius:var(--radius);
+    margin-bottom:8px; background:var(--bg-secondary);
+  }
+  .highlight-row .label-tag{
+    font-size:11px; font-weight:600; padding:3px 10px;
+    border-radius:var(--radius-pill); margin-right:12px;
+  }
+  .highlight-row .live-tag{
+    background:rgba(239,68,68,0.15); color:#ef4444;
+  }
+  .highlight-row .year-tag{
+    background:rgba(59,130,246,0.15); color:#3b82f6;
+  }
+  .highlight-row .city-info{
+    display:flex; align-items:center; gap:8px; flex:1;
+    font-size:14px; font-weight:500;
+  }
+
+  /* Map Legend */
+  .map-legend{
+    display:flex; gap:6px; margin-top:12px; flex-wrap:wrap;
+  }
+  .legend-item{
+    display:flex; align-items:center; gap:4px; font-size:11px;
+    color:var(--text-muted);
+  }
+  .legend-dot{
+    width:10px; height:10px; border-radius:50%; flex-shrink:0;
+  }
+
+  .loading-spinner{
+    display:flex; align-items:center; justify-content:center;
+    padding:40px; color:var(--text-muted); font-size:14px;
+  }
+
+  @media(max-width:768px){
+    .map-page{ padding:20px; }
+    .map-content-grid{ grid-template-columns:1fr; }
+    #map{ height:350px; }
+  }
+</style>
+</head>
+
+<body>
+
+<nav class="navbar">
+<a href="index.html" style="text-decoration:none"><div class="logo">AQI Monitor</div></a>
+
+<ul class="nav-links">
+<li><a href="index.html">Home</a></li>
+<li><a href="dashboard.html">Dashboard</a></li>
+<li><a href="map.html">Map</a></li>
+<li><a href="history.html">History</a></li>
+<li><a href="login.html">Login</a></li>
+</ul>
+
+<div class="profile-menu">
+<img src="https://cdn-icons-png.flaticon.com/512/9131/9131529.png"
+class="profile-icon" onclick="toggleMenu()">
+<div id="profileDropdown" class="dropdown">
+<div class="dropdown-header">
+<div class="dropdown-avatar">D</div>
+<div class="dropdown-user-info">
+<div class="dropdown-user-name">Dongara Sai Dongar...</div>
+<div class="dropdown-user-email">user@mlrit.ac.in</div>
+</div>
+</div>
+<div class="dropdown-menu">
+<a href="profile.html" class="dropdown-item"><span class="dropdown-item-icon">👤</span><span class="dropdown-item-text">Profile</span><span class="dropdown-item-arrow">›</span></a>
+<a href="account.html" class="dropdown-item"><span class="dropdown-item-icon">⚙️</span><span class="dropdown-item-text">My Account</span><span class="dropdown-item-arrow">›</span></a>
+<div class="dropdown-divider"></div>
+<a href="admins.html" class="dropdown-item"><span class="dropdown-item-icon">👥</span><span class="dropdown-item-text">Manage Admins</span><span class="dropdown-item-arrow">›</span></a>
+<a href="devices.html" class="dropdown-item"><span class="dropdown-item-icon">📱</span><div><div class="dropdown-item-text">Manage Devices</div><div class="dropdown-item-sub">Renew / Remove</div></div><span class="dropdown-item-arrow">›</span></a>
+<div class="dropdown-divider"></div>
+<a href="#" class="dropdown-item logout" onclick="logout()"><span class="dropdown-item-icon">🚪</span><span class="dropdown-item-text">Logout</span></a>
+</div>
+</div>
+</div>
+</nav>
+
+<section class="map-page">
+
+<div class="map-page-header">
+<p style="font-size:12px;color:var(--accent-light);">World</p>
+<h1>Air quality in the world</h1>
+<p>Air quality index (AQI) and PM2.5 air pollution in the world</p>
+<div class="map-meta">
+<div class="stations">🌐 <span id="stationCount">Loading...</span> stations from <strong>WAQI</strong></div>
+</div>
+</div>
+
+<div id="map"></div>
+
+<div class="map-legend">
+<div class="legend-item"><div class="legend-dot" style="background:#22c55e;"></div> Good (0-50)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#eab308;"></div> Moderate (51-100)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#f97316;"></div> Poor (101-150)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#ef4444;"></div> Unhealthy (151-200)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#a855f7;"></div> Severe (201-300)</div>
+<div class="legend-item"><div class="legend-dot" style="background:#7f1d1d;"></div> Hazardous (301+)</div>
+</div>
+
+<!-- Rankings Section -->
+<div class="map-content-grid">
+
+<!-- Left: Live city ranking -->
+<div class="ranking-card">
+<h2>🏙️ Live AQI — Major City Ranking</h2>
+<div class="ranking-sub">Based on real-time AQI data</div>
+<div id="cityRankingTable">
+<div class="loading-spinner">⏳ Loading city data...</div>
+</div>
+</div>
+
+<!-- Right: Highlights -->
+<div class="highlight-section">
+
+<div class="highlight-card">
+<h2>🔴 Most Polluted City <span>(Live)</span></h2>
+<div id="mostPolluted">
+<div class="loading-spinner">Loading...</div>
+</div>
+</div>
+
+<div class="highlight-card">
+<h2>🟢 Cleanest City <span>(Live)</span></h2>
+<div id="cleanestCity">
+<div class="loading-spinner">Loading...</div>
+</div>
+</div>
+
+</div>
+
+</div>
+
+</section>
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="js/map.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sign Up — AQI Monitor</title>
+<meta name="description" content="Create an account on AQI Monitor to track air quality.">
+<link rel="stylesheet" href="css/style.css">
+</head>
+
+<body>
+
+<div class="auth-container">
+
+<div class="left">
+<div style="margin-bottom:24px;font-size:36px;">≋</div>
+<h1>Breathe Easy</h1>
+<p>Monitor air quality in real-time. Make informed decisions about your health and environment.</p>
+</div>
+
+<div class="right">
+<div class="card">
+
+<h2>Get Started</h2>
+<p style="color:var(--text-muted);margin-top:4px;">Enter your details to create an account</p>
+
+<div id="signupError" style="display:none;color:#ef4444;background:rgba(239,68,68,0.1);padding:10px 14px;border-radius:8px;font-size:13px;margin-top:16px;"></div>
+<div id="signupSuccess" style="display:none;color:#22c55e;background:rgba(34,197,94,0.1);padding:10px 14px;border-radius:8px;font-size:13px;margin-top:16px;"></div>
+
+<label class="input-label">Full Name</label>
+<input id="signupName" type="text" placeholder="John Doe">
+
+<label class="input-label">Email</label>
+<input id="signupEmail" type="email" placeholder="you@example.com">
+
+<label class="input-label">Password</label>
+<input id="signupPassword" type="password" placeholder="••••••••" onkeydown="if(event.key==='Enter')handleSignup()">
+
+<button class="primary" onclick="handleSignup()">
+Create Account
+</button>
+
+<p>Already have an account? <a href="login.html">Sign In</a></p>
+
+</div>
+</div>
+
+</div>
+
+<script>
+async function handleSignup() {
+  const name = document.getElementById("signupName").value.trim();
+  const email = document.getElementById("signupEmail").value.trim();
+  const password = document.getElementById("signupPassword").value;
+  const errorDiv = document.getElementById("signupError");
+  const successDiv = document.getElementById("signupSuccess");
+
+  errorDiv.style.display = "none";
+  successDiv.style.display = "none";
+
+  if (!name || !email || !password) {
+    errorDiv.textContent = "All fields are required";
+    errorDiv.style.display = "block";
+    return;
+  }
+
+  if (password.length < 6) {
+    errorDiv.textContent = "Password must be at least 6 characters";
+    errorDiv.style.display = "block";
+    return;
+  }
+
+  try {
+    const res = await fetch("/api/auth/signup", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, email, password })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+      successDiv.textContent = "Account created! Redirecting...";
+      successDiv.style.display = "block";
+      setTimeout(() => { window.location.href = "dashboard.html"; }, 1000);
+    } else {
+      errorDiv.textContent = data.error || "Signup failed";
+      errorDiv.style.display = "block";
+    }
+  } catch (err) {
+    errorDiv.textContent = "Connection error. Is the server running?";
+    errorDiv.style.display = "block";
+  }
+}
+</script>
+
+</body>
+</html>
