@@ -130,5 +130,69 @@ function getMapAQIBg(aqi) {
   return "rgba(127,29,29,0.25)";
 }
 
+// ===== Crowd-Sourced Community Markers =====
+
+async function loadCommunityReadings() {
+  try {
+    const res = await fetch("/api/aqi");
+    const data = await res.json();
+
+    if (!Array.isArray(data) || data.length === 0) return;
+
+    let communityCount = 0;
+
+    data.forEach(reading => {
+      if (!reading.location || !reading.location.lat || !reading.location.lng) return;
+
+      const color = getMapAQIColor(reading.aqi);
+      const marker = L.circleMarker([reading.location.lat, reading.location.lng], {
+        radius: 10,
+        fillColor: color,
+        color: "#ffffff",
+        weight: 2,
+        opacity: 0.9,
+        fillOpacity: 0.8
+      }).addTo(map);
+
+      const contributor = reading.submittedBy ? reading.submittedBy.name : "Anonymous";
+      const date = new Date(reading.timestamp).toLocaleDateString("en-IN", {
+        day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit"
+      });
+
+      marker.bindPopup(`
+        <div style="font-family:Inter,sans-serif;min-width:180px;">
+          <div style="font-size:11px;color:#22c55e;font-weight:600;margin-bottom:4px;">👥 Community Reading</div>
+          <div style="font-size:15px;font-weight:700;margin-bottom:6px;">${reading.placeName}</div>
+          <div style="font-size:28px;font-weight:800;color:${color};line-height:1;">${reading.aqi}</div>
+          <div style="font-size:12px;color:${color};font-weight:600;margin-bottom:8px;">${reading.status}</div>
+          <div style="font-size:12px;color:#94a3b8;line-height:1.6;">
+            PM2.5: <strong style="color:#e2e8f0;">${reading.pm25}</strong> μg/m³<br>
+            ${reading.pm10 ? `PM10: <strong style="color:#e2e8f0;">${reading.pm10}</strong> μg/m³<br>` : ''}
+            ${reading.temperature ? `Temp: <strong style="color:#e2e8f0;">${reading.temperature}°C</strong><br>` : ''}
+            ${reading.humidity ? `Humidity: <strong style="color:#e2e8f0;">${reading.humidity}%</strong><br>` : ''}
+          </div>
+          <div style="font-size:11px;color:#64748b;margin-top:6px;border-top:1px solid #2d3748;padding-top:6px;">
+            By: ${contributor} · ${date}
+          </div>
+        </div>
+      `);
+
+      communityCount++;
+    });
+
+    // Update station count to include community readings
+    if (communityCount > 0) {
+      const countEl = document.getElementById("stationCount");
+      if (countEl) {
+        const existing = parseInt(countEl.textContent) || 0;
+        countEl.textContent = existing + communityCount;
+      }
+    }
+  } catch (err) {
+    console.log("Community readings not available (server may be offline)");
+  }
+}
+
 // Auto-load
 loadAllCities();
+loadCommunityReadings();

@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contribute AQI Reading — AQI Monitor</title>
+  <meta name="description" content="Submit crowd-sourced air quality readings from your location to help monitor AQI in small towns and villages.">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .contribute-page { padding: 30px 40px; }
+
+    .contribute-header { margin-bottom: 28px; }
+    .contribute-header h1 { font-size: 28px; font-weight: 800; }
+    .contribute-header p { color: var(--text-muted); font-size: 14px; margin-top: 4px; }
+    .contribute-header .contribute-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 10px; padding: 6px 16px;
+      background: var(--green-bg); color: var(--green);
+      border-radius: var(--radius-pill); font-size: 12px; font-weight: 600;
+    }
+
+    .contribute-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    /* Submit Form Card */
+    .submit-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+      position: relative;
+      overflow: hidden;
+    }
+    .submit-card::before {
+      content: "";
+      position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, #22c55e, #3b82f6);
+    }
+    .submit-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 20px; }
+    .submit-card h2 span { font-size: 12px; color: var(--text-muted); font-weight: 400; }
+
+    .contribute-form .form-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 14px;
+      margin-bottom: 14px;
+    }
+    .contribute-form .form-row.full {
+      grid-template-columns: 1fr;
+    }
+    .contribute-form .form-group {
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .contribute-form label {
+      font-size: 12px; font-weight: 600; color: var(--text-secondary);
+      text-transform: uppercase; letter-spacing: 0.3px;
+    }
+    .contribute-form input {
+      padding: 12px 14px; border-radius: var(--radius);
+      border: 1px solid var(--border-color);
+      background: var(--bg-secondary); color: var(--text-primary);
+      font-size: 14px; font-family: 'Inter', sans-serif;
+      outline: none; transition: border-color 0.3s;
+    }
+    .contribute-form input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.1);
+    }
+    .contribute-form input::placeholder { color: var(--text-muted); }
+
+    .location-row {
+      display: flex; gap: 10px; align-items: flex-end;
+    }
+    .location-row .form-group { flex: 1; }
+
+    .btn-locate {
+      padding: 12px 18px; border-radius: var(--radius);
+      border: 1px solid var(--accent); background: transparent;
+      color: var(--accent-light); font-size: 13px; font-weight: 600;
+      font-family: 'Inter', sans-serif; cursor: pointer;
+      transition: all 0.2s; white-space: nowrap; height: fit-content;
+    }
+    .btn-locate:hover {
+      background: var(--accent); color: white;
+      box-shadow: 0 4px 12px rgba(28, 93, 58, 0.3);
+    }
+
+    .btn-submit {
+      width: 100%; margin-top: 18px; padding: 14px;
+      border-radius: var(--radius-pill); border: none;
+      background: linear-gradient(135deg, #1c5d3a, #14432a);
+      color: white; font-size: 15px; font-weight: 700;
+      font-family: 'Inter', sans-serif; cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn-submit:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 24px rgba(28, 93, 58, 0.45);
+    }
+    .btn-submit:disabled {
+      opacity: 0.5; cursor: not-allowed; transform: none;
+      box-shadow: none;
+    }
+
+    .submit-feedback {
+      margin-top: 12px; padding: 12px 16px; border-radius: var(--radius);
+      font-size: 13px; font-weight: 500; display: none;
+    }
+    .submit-feedback.success {
+      display: block; background: var(--green-bg); color: var(--green);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+    }
+    .submit-feedback.error {
+      display: block; background: var(--red-bg); color: var(--red);
+      border: 1px solid rgba(239, 68, 68, 0.3);
+    }
+
+    /* AQI Preview */
+    .aqi-preview {
+      display: none; margin-top: 14px; padding: 16px;
+      background: var(--bg-secondary); border-radius: var(--radius);
+      border: 1px solid var(--border-color); text-align: center;
+    }
+    .aqi-preview.visible { display: block; animation: cardPop 0.3s ease; }
+    .aqi-preview-label { font-size: 11px; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px; }
+    .aqi-preview-value { font-size: 36px; font-weight: 800; line-height: 1; }
+    .aqi-preview-status { font-size: 13px; font-weight: 600; margin-top: 4px; }
+
+    /* Submissions Card */
+    .submissions-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px;
+    }
+    .submissions-card h2 { font-size: 18px; font-weight: 700; margin-bottom: 6px; }
+    .submissions-card .sub-desc { font-size: 12px; color: var(--text-muted); margin-bottom: 18px; }
+
+    .submission-list { display: flex; flex-direction: column; gap: 8px; }
+
+    .submission-row {
+      display: flex; align-items: center; gap: 14px;
+      padding: 14px 16px; background: var(--bg-secondary);
+      border: 1px solid var(--border-color); border-radius: var(--radius);
+      transition: all 0.2s;
+    }
+    .submission-row:hover {
+      border-color: var(--accent); background: var(--bg-card-hover);
+    }
+    .submission-place {
+      flex: 1; min-width: 0;
+    }
+    .submission-place-name {
+      font-size: 14px; font-weight: 600; color: var(--text-primary);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .submission-place-coords {
+      font-size: 11px; color: var(--text-muted); font-family: monospace;
+    }
+    .submission-aqi {
+      padding: 4px 14px; border-radius: var(--radius-pill);
+      font-size: 13px; font-weight: 700; min-width: 50px; text-align: center;
+    }
+    .submission-date {
+      font-size: 12px; color: var(--text-muted); white-space: nowrap;
+    }
+
+    .empty-state {
+      text-align: center; padding: 40px 20px; color: var(--text-muted);
+    }
+    .empty-state .empty-icon { font-size: 40px; margin-bottom: 12px; }
+    .empty-state p { font-size: 14px; }
+
+    @media (max-width: 900px) {
+      .contribute-page { padding: 20px; }
+      .contribute-grid { grid-template-columns: 1fr; }
+      .contribute-form .form-row { grid-template-columns: 1fr; }
+      .location-row { flex-direction: column; }
+    }
+  </style>
+</head>
+
+<body>
+
+<nav class="navbar">
+<a href="index.html" style="text-decoration:none"><div class="logo">AQI Monitor</div></a>
+
+<ul class="nav-links">
+<li><a href="index.html">Home</a></li>
+<li><a href="dashboard.html">Dashboard</a></li>
+<li><a href="map.html">Map</a></li>
+<li><a href="contribute.html">Contribute</a></li>
+<li><a href="history.html">History</a></li>
+<li><a href="login.html">Login</a></li>
+</ul>
+
+<div class="profile-menu">
+<img src="https://cdn-icons-png.flaticon.com/512/9131/9131529.png"
+  class="profile-icon" onclick="toggleMenu()">
+<div id="profileDropdown" class="dropdown">
+  <div class="dropdown-header">
+    <div class="dropdown-avatar">U</div>
+    <div class="dropdown-user-info">
+      <div class="dropdown-user-name" id="navUserName">User</div>
+      <div class="dropdown-user-email" id="navUserEmail">user@email.com</div>
+    </div>
+  </div>
+  <div class="dropdown-menu">
+    <a href="profile.html" class="dropdown-item"><span class="dropdown-item-icon">👤</span><span class="dropdown-item-text">Profile</span><span class="dropdown-item-arrow">›</span></a>
+    <a href="account.html" class="dropdown-item"><span class="dropdown-item-icon">⚙️</span><span class="dropdown-item-text">My Account</span><span class="dropdown-item-arrow">›</span></a>
+    <div class="dropdown-divider"></div>
+    <a href="admins.html" class="dropdown-item"><span class="dropdown-item-icon">👥</span><span class="dropdown-item-text">Manage Admins</span><span class="dropdown-item-arrow">›</span></a>
+    <a href="devices.html" class="dropdown-item"><span class="dropdown-item-icon">📱</span><div><div class="dropdown-item-text">Manage Devices</div><div class="dropdown-item-sub">Renew / Remove</div></div><span class="dropdown-item-arrow">›</span></a>
+    <div class="dropdown-divider"></div>
+    <a href="#" class="dropdown-item logout" onclick="logout()"><span class="dropdown-item-icon">🚪</span><span class="dropdown-item-text">Logout</span></a>
+  </div>
+</div>
+</div>
+</nav>
+
+<section class="contribute-page">
+
+  <div class="contribute-header">
+    <p style="font-size:12px;color:var(--accent-light);">Crowd-Sourced Monitoring</p>
+    <h1>Contribute AQI Reading</h1>
+    <p>Help monitor air quality in your area — especially small towns and villages not covered by official stations.</p>
+    <div class="contribute-badge">👥 Community Powered</div>
+  </div>
+
+  <div class="contribute-grid">
+
+    <!-- Left: Submit Form -->
+    <div class="submit-card">
+      <h2>📊 Submit Reading <span>· All fields with * are required</span></h2>
+
+      <form class="contribute-form" id="contributeForm" onsubmit="submitReading(event)">
+
+        <div class="form-row full">
+          <div class="form-group">
+            <label>📍 Location Name *</label>
+            <input type="text" id="placeName" placeholder="e.g. Siddipet, Telangana" required>
+          </div>
+        </div>
+
+        <div class="location-row">
+          <div class="form-group">
+            <label>Latitude *</label>
+            <input type="number" id="lat" step="any" placeholder="17.385" required>
+          </div>
+          <div class="form-group">
+            <label>Longitude *</label>
+            <input type="number" id="lng" step="any" placeholder="78.4867" required>
+          </div>
+          <button type="button" class="btn-locate" onclick="autoLocate()">📍 Use My Location</button>
+        </div>
+
+        <div class="form-row" style="margin-top:14px;">
+          <div class="form-group">
+            <label>PM2.5 (μg/m³) *</label>
+            <input type="number" id="pm25" step="any" min="0" placeholder="e.g. 85" required oninput="updateAQIPreview()">
+          </div>
+          <div class="form-group">
+            <label>PM10 (μg/m³)</label>
+            <input type="number" id="pm10" step="any" min="0" placeholder="e.g. 120">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group">
+            <label>🌡️ Temperature (°C)</label>
+            <input type="number" id="temperature" step="any" placeholder="e.g. 32">
+          </div>
+          <div class="form-group">
+            <label>💧 Humidity (%)</label>
+            <input type="number" id="humidity" step="any" min="0" max="100" placeholder="e.g. 60">
+          </div>
+        </div>
+
+        <!-- AQI Preview -->
+        <div class="aqi-preview" id="aqiPreview">
+          <div class="aqi-preview-label">Estimated AQI</div>
+          <div class="aqi-preview-value" id="aqiPreviewValue">--</div>
+          <div class="aqi-preview-status" id="aqiPreviewStatus">--</div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">🚀 Submit Reading</button>
+
+        <div class="submit-feedback" id="submitFeedback"></div>
+      </form>
+    </div>
+
+    <!-- Right: My Submissions -->
+    <div class="submissions-card">
+      <h2>📋 My Submissions</h2>
+      <div class="sub-desc">Your past crowd-sourced AQI readings</div>
+      <div class="submission-list" id="submissionList">
+        <div class="empty-state">
+          <div class="empty-icon">📡</div>
+          <p>Loading submissions...</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+<script src="js/contribute.js"></script>
+<script src="js/script.js"></script>
+
+</body>
+</html>
