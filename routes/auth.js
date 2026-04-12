@@ -21,6 +21,7 @@ router.post("/signup", async (req, res) => {
     req.session.userId = user._id;
     res.json({ success: true, user: { id: user._id, name: user.name, email: user.email, role: user.role } });
   } catch (err) {
+    console.error("Signup error:", err);
     res.status(500).json({ error: "Server error" });
   }
 });
